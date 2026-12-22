@@ -4,7 +4,7 @@
   "file": "madplus_telemetry_beta_v0.6.3.apk",
   "size": 8286905,
   "sha256": "3141458b4b05671bb12b72e4862f6bbc4ba262abc46193a14e70e146a23495e1",
-  "date": "2026-11-11",
+  "date": "2026-12-22",
   "scans": {
     "virustotal": {
       "url": "https://www.virustotal.com/gui/file/3141458b4b05671bb12b72e4862f6bbc4ba262abc46193a14e70e146a23495e1",
@@ -24,11 +24,13 @@
     "scans": {
       "virustotal": {
         "url": "https://www.virustotal.com/gui/file/18d42c5466845d0a55cad40d3964df74adae4a09d4f40b44490b6501295c1da1",
-        "pending": true
+        "flagged": 0,
+        "total": 67
       },
       "metadefender": {
         "url": "https://metadefender.com/results/hash/18d42c5466845d0a55cad40d3964df74adae4a09d4f40b44490b6501295c1da1",
-        "pending": true
+        "flagged": 0,
+        "total": 21
       }
     }
   }
