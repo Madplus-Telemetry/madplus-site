@@ -5,17 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const [, , apkPath, tag] = process.argv;
-if (!apkPath || !tag) {
-  console.error('usage: node scripts/scan.mjs <apk> <tag>');
+const [, , ...args] = process.argv;
+const tag = args.at(-1);
+const apkPaths = args.slice(0, -1);
+if (!apkPaths.length || !tag) {
+  console.error('usage: node scripts/scan.mjs <apk> [<apk> ...] <tag>');
   process.exit(1);
 }
-
 const VT_KEY = process.env.VT_API_KEY;
 const MD_KEY = process.env.MD_API_KEY;
-const buf = fs.readFileSync(apkPath);
-const name = path.basename(apkPath);
-const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function json(res) {
@@ -23,7 +21,7 @@ async function json(res) {
   try { return JSON.parse(text); } catch { throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`); }
 }
 
-async function virustotal() {
+async function virustotal(buf, name, sha256) {
   const url = `https://www.virustotal.com/gui/file/${sha256}`;
   if (!VT_KEY) return null;
   const headers = { 'x-apikey': VT_KEY };
@@ -51,7 +49,7 @@ async function virustotal() {
   return { url, pending: true };
 }
 
-async function metadefender() {
+async function metadefender(buf, name, sha256) {
   const url = `https://metadefender.com/results/hash/${sha256}`;
   if (!MD_KEY) return null;
   const headers = { apikey: MD_KEY };
@@ -76,21 +74,30 @@ async function safe(label, fn) {
   try { return await fn(); } catch (e) { console.error(`${label} failed:`, e.message); return null; }
 }
 
-const [vt, md] = await Promise.all([safe('VirusTotal', virustotal), safe('MetaDefender', metadefender)]);
+async function scanApk(apkPath) {
+  const buf = fs.readFileSync(apkPath);
+  const name = path.basename(apkPath);
+  const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
+  const [vt, md] = await Promise.all([
+    safe(`VirusTotal (${name})`, () => virustotal(buf, name, sha256)),
+    safe(`MetaDefender (${name})`, () => metadefender(buf, name, sha256))
+  ]);
+  if (!vt && !md) throw new Error(`No scanner produced a result for ${name}.`);
+  return { file: name, size: buf.length, sha256, scans: { virustotal: vt, metadefender: md } };
+}
 
+const scanned = await Promise.all(apkPaths.map(scanApk));
+const standard = scanned.find(a => !a.file.toLowerCase().includes('offline')) || scanned[0];
+const offline = scanned.find(a => a.file.toLowerCase().includes('offline')) || null;
 const release = {
   tag,
   version: tag.replace(/^v/i, ''),
-  file: name,
-  size: buf.length,
-  sha256,
+  file: standard.file,
+  size: standard.size,
+  sha256: standard.sha256,
   date: new Date().toISOString().slice(0, 10),
-  scans: { virustotal: vt, metadefender: md }
+  scans: standard.scans,
+  offline
 };
 fs.writeFileSync('release.json', JSON.stringify(release, null, 2) + '\n');
 console.log(JSON.stringify(release, null, 2));
-
-if (!vt && !md) {
-  console.error('No scanner produced a result, refusing to publish an unscanned APK.');
-  process.exit(1);
-}

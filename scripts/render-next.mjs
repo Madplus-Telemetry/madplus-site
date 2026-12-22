@@ -13,6 +13,11 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const mb = (r.size / 1024 / 1024).toFixed(1);
 const date = new Date(r.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const apk = `https://github.com/${REPO}/releases/download/${encodeURIComponent(r.tag)}/${encodeURIComponent(r.file)}`;
+const offline = r.offline ? {
+  ...r.offline,
+  mb: (r.offline.size / 1024 / 1024).toFixed(1),
+  url: `https://github.com/${REPO}/releases/download/${encodeURIComponent(r.tag)}/${encodeURIComponent(r.offline.file)}`
+} : null;
 
 function verdict(s) {
   if (typeof s.total !== 'number' || s.pending) return { main: 'Result pending', sub: '', cls: '' };
@@ -26,6 +31,14 @@ function scanRow(label, s) {
   return `<li><a class="scan" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(label)} report: ${esc(v.main)} ${esc(v.sub)}">` +
     `<img class="logo" src="${A}${label.toLowerCase()}.png" alt="${esc(label)}">` +
     `<span class="verdict ${v.cls}"><b>${esc(v.main)}</b>${v.sub ? `<span>${esc(v.sub)}</span>` : ''}</span></a></li>`;
+}
+
+function scanGroup(title, scans) {
+  if (!scans) return '';
+  return `<h3 class="scan-title">${esc(title)}</h3><div class="panel"><ul class="scans">
+    ${scanRow('VirusTotal', scans.virustotal)}
+    ${scanRow('MetaDefender', scans.metadefender)}
+  </ul></div>`;
 }
 
 const html = `<!doctype html>
@@ -65,6 +78,8 @@ const html = `<!doctype html>
   a.dl::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(0, 0, 0, 0.09) 50%, transparent 65%); transform: translateX(-100%); transition: transform 700ms; }
   a.dl:hover::after { transform: translateX(100%); }
   a.dl:active { transform: scale(0.985); }
+  .downloads { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 290px; }
+  a.dl.offline { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--edge); color: #fff; }
   .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 22px 0 0; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
   .file { margin: 6px 0 0; color: var(--faint); font-size: 13px; word-break: break-all; }
   .note { margin: 18px 0 0; max-width: 34ch; color: var(--mute); font-size: 14px; }
@@ -84,6 +99,8 @@ const html = `<!doctype html>
   .verdict { display: flex; flex-direction: column; align-items: flex-end; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
   .verdict b { color: #fff; font-size: 16px; font-weight: 600; }
   .verdict.warn b { color: var(--warn); }
+  .scan-title { margin: 18px 20px 8px; color: var(--mute); font-size: 13px; font-weight: 600; }
+  .scan-title:first-child { margin-top: 14px; }
   a.dl svg { width: 22px; height: 22px; margin-right: 10px; fill: currentColor; flex: none; }
 
   ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
@@ -123,7 +140,10 @@ const html = `<!doctype html>
   <header class="hero">
     <div class="logo-wrap"><div class="bloom" aria-hidden="true"></div><span class="mark"><img src="${A}madplus.png" alt=""></span></div>
     <h1 class="name">Mad+</h1>
-    <a class="dl" href="${esc(apk)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.64.64 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.64.64 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Download for Android</a>
+    <div class="downloads">
+      <a class="dl" href="${esc(apk)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.64.64 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.64.64 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Download for Android</a>
+      ${offline ? `<a class="dl offline" href="${esc(offline.url)}">Download Offline</a>` : ''}
+    </div>
     <p class="facts after"><span>Version ${esc(r.version)}</span><span>${mb} MB</span><span>${esc(date)}</span></p>
     <p class="file after">${esc(r.file)}</p>
     <p class="note after">Mad+ is not on Google Play, so the APK installs directly.</p>
@@ -132,11 +152,9 @@ const html = `<!doctype html>
   <div class="later">
     <section>
       <h2>Checked before release</h2>
-      <div class="panel">
-        <ul class="scans">
-          ${scanRow('VirusTotal', r.scans.virustotal)}
-          ${scanRow('MetaDefender', r.scans.metadefender)}
-        </ul>
+      <div>
+        ${scanGroup('Standard build', r.scans)}
+        ${offline ? scanGroup('Offline build', offline.scans) : ''}
       </div>
     </section>
 
@@ -151,7 +169,10 @@ const html = `<!doctype html>
 
     <section>
       <h2>SHA-256</h2>
-      <div class="panel hash"><code id="sha">${esc(r.sha256)}</code><button class="copy" type="button" aria-live="polite">Copy</button></div>
+      <h3 class="scan-title">Standard build</h3>
+      <div class="panel hash"><code>${esc(r.sha256)}</code><button class="copy" type="button" aria-live="polite" data-copy="${esc(r.sha256)}">Copy</button></div>
+      ${offline ? `<h3 class="scan-title">Offline build</h3>
+      <div class="panel hash"><code>${esc(offline.sha256)}</code><button class="copy" type="button" aria-live="polite" data-copy="${esc(offline.sha256)}">Copy</button></div>` : ''}
     </section>
 
     <footer>
@@ -162,16 +183,15 @@ const html = `<!doctype html>
 </main>
 <script>
 (function () {
-  var btn = document.querySelector('.copy');
-  var sha = document.getElementById('sha');
-  if (btn && sha) {
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    var sha = btn.dataset.copy;
     btn.addEventListener('click', function () {
       var done = function (t) { btn.textContent = t; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(sha.textContent).then(function () { done('Copied'); }, function () { done('Select and copy'); });
+        navigator.clipboard.writeText(sha).then(function () { done('Copied'); }, function () { done('Select and copy'); });
       } else { done('Select and copy'); }
     });
-  }
+  });
 })();
 </script>
 </body>

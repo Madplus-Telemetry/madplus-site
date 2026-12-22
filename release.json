@@ -16,5 +16,20 @@
       "flagged": 0,
       "total": 21
     }
+  },
+  "offline": {
+    "file": "madplus_telemetry_offline_v0.6.3.apk",
+    "size": 8287205,
+    "sha256": "18d42c5466845d0a55cad40d3964df74adae4a09d4f40b44490b6501295c1da1",
+    "scans": {
+      "virustotal": {
+        "url": "https://www.virustotal.com/gui/file/18d42c5466845d0a55cad40d3964df74adae4a09d4f40b44490b6501295c1da1",
+        "pending": true
+      },
+      "metadefender": {
+        "url": "https://metadefender.com/results/hash/18d42c5466845d0a55cad40d3964df74adae4a09d4f40b44490b6501295c1da1",
+        "pending": true
+      }
+    }
   }
 }

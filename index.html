@@ -35,6 +35,8 @@
   a.dl::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(0, 0, 0, 0.09) 50%, transparent 65%); transform: translateX(-100%); transition: transform 700ms; }
   a.dl:hover::after { transform: translateX(100%); }
   a.dl:active { transform: scale(0.985); }
+  .downloads { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 290px; }
+  a.dl.offline { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--edge); color: #fff; }
   .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 22px 0 0; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
   .file { margin: 6px 0 0; color: var(--faint); font-size: 13px; word-break: break-all; }
   .note { margin: 18px 0 0; max-width: 34ch; color: var(--mute); font-size: 14px; }
@@ -54,6 +56,8 @@
   .verdict { display: flex; flex-direction: column; align-items: flex-end; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
   .verdict b { color: #fff; font-size: 16px; font-weight: 600; }
   .verdict.warn b { color: var(--warn); }
+  .scan-title { margin: 18px 20px 8px; color: var(--mute); font-size: 13px; font-weight: 600; }
+  .scan-title:first-child { margin-top: 14px; }
   a.dl svg { width: 22px; height: 22px; margin-right: 10px; fill: currentColor; flex: none; }
 
   ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
@@ -93,7 +97,10 @@
   <header class="hero">
     <div class="logo-wrap"><div class="bloom" aria-hidden="true"></div><span class="mark"><img src="assets/madplus.png" alt=""></span></div>
     <h1 class="name">Mad+</h1>
-    <a class="dl" href="https://github.com/Madplus-Telemetry/madplus-site/releases/download/0.6.3/madplus_telemetry_beta_v0.6.3.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.64.64 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.64.64 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Download for Android</a>
+    <div class="downloads">
+      <a class="dl" href="https://github.com/Madplus-Telemetry/madplus-site/releases/download/0.6.3/madplus_telemetry_beta_v0.6.3.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.64.64 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.64.64 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Download for Android</a>
+      <a class="dl offline" href="https://github.com/Madplus-Telemetry/madplus-site/releases/download/0.6.3/madplus_telemetry_offline_v0.6.3.apk">Download Offline</a>
+    </div>
     <p class="facts after"><span>Version 0.6.3</span><span>7.9 MB</span><span>11 Nov 2026</span></p>
     <p class="file after">madplus_telemetry_beta_v0.6.3.apk</p>
     <p class="note after">Mad+ is not on Google Play, so the APK installs directly.</p>
@@ -102,11 +109,15 @@
   <div class="later">
     <section>
       <h2>Checked before release</h2>
-      <div class="panel">
-        <ul class="scans">
-          <li><a class="scan" href="https://www.virustotal.com/gui/file/3141458b4b05671bb12b72e4862f6bbc4ba262abc46193a14e70e146a23495e1" target="_blank" rel="noopener" aria-label="VirusTotal report: No detections 67 engines"><img class="logo" src="assets/virustotal.png" alt="VirusTotal"><span class="verdict ok"><b>No detections</b><span>67 engines</span></span></a></li>
-          <li><a class="scan" href="https://metadefender.com/results/hash/3141458b4b05671bb12b72e4862f6bbc4ba262abc46193a14e70e146a23495e1" target="_blank" rel="noopener" aria-label="MetaDefender report: No detections 21 engines"><img class="logo" src="assets/metadefender.png" alt="MetaDefender"><span class="verdict ok"><b>No detections</b><span>21 engines</span></span></a></li>
-        </ul>
+      <div>
+        <h3 class="scan-title">Standard build</h3><div class="panel"><ul class="scans">
+    <li><a class="scan" href="https://www.virustotal.com/gui/file/3141458b4b05671bb12b72e4862f6bbc4ba262abc46193a14e70e146a23495e1" target="_blank" rel="noopener" aria-label="VirusTotal report: No detections 67 engines"><img class="logo" src="assets/virustotal.png" alt="VirusTotal"><span class="verdict ok"><b>No detections</b><span>67 engines</span></span></a></li>
+    <li><a class="scan" href="https://metadefender.com/results/hash/3141458b4b05671bb12b72e4862f6bbc4ba262abc46193a14e70e146a23495e1" target="_blank" rel="noopener" aria-label="MetaDefender report: No detections 21 engines"><img class="logo" src="assets/metadefender.png" alt="MetaDefender"><span class="verdict ok"><b>No detections</b><span>21 engines</span></span></a></li>
+  </ul></div>
+        <h3 class="scan-title">Offline build</h3><div class="panel"><ul class="scans">
+    <li><a class="scan" href="https://www.virustotal.com/gui/file/18d42c5466845d0a55cad40d3964df74adae4a09d4f40b44490b6501295c1da1" target="_blank" rel="noopener" aria-label="VirusTotal report: Result pending "><img class="logo" src="assets/virustotal.png" alt="VirusTotal"><span class="verdict "><b>Result pending</b></span></a></li>
+    <li><a class="scan" href="https://metadefender.com/results/hash/18d42c5466845d0a55cad40d3964df74adae4a09d4f40b44490b6501295c1da1" target="_blank" rel="noopener" aria-label="MetaDefender report: Result pending "><img class="logo" src="assets/metadefender.png" alt="MetaDefender"><span class="verdict "><b>Result pending</b></span></a></li>
+  </ul></div>
       </div>
     </section>
 
@@ -121,7 +132,10 @@
 
     <section>
       <h2>SHA-256</h2>
-      <div class="panel hash"><code id="sha">3141458b4b05671bb12b72e4862f6bbc4ba262abc46193a14e70e146a23495e1</code><button class="copy" type="button" aria-live="polite">Copy</button></div>
+      <h3 class="scan-title">Standard build</h3>
+      <div class="panel hash"><code>3141458b4b05671bb12b72e4862f6bbc4ba262abc46193a14e70e146a23495e1</code><button class="copy" type="button" aria-live="polite" data-copy="3141458b4b05671bb12b72e4862f6bbc4ba262abc46193a14e70e146a23495e1">Copy</button></div>
+      <h3 class="scan-title">Offline build</h3>
+      <div class="panel hash"><code>18d42c5466845d0a55cad40d3964df74adae4a09d4f40b44490b6501295c1da1</code><button class="copy" type="button" aria-live="polite" data-copy="18d42c5466845d0a55cad40d3964df74adae4a09d4f40b44490b6501295c1da1">Copy</button></div>
     </section>
 
     <footer>
@@ -132,16 +146,15 @@
 </main>
 <script>
 (function () {
-  var btn = document.querySelector('.copy');
-  var sha = document.getElementById('sha');
-  if (btn && sha) {
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    var sha = btn.dataset.copy;
     btn.addEventListener('click', function () {
       var done = function (t) { btn.textContent = t; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(sha.textContent).then(function () { done('Copied'); }, function () { done('Select and copy'); });
+        navigator.clipboard.writeText(sha).then(function () { done('Copied'); }, function () { done('Select and copy'); });
       } else { done('Select and copy'); }
     });
-  }
+  });
 })();
 </script>
 </body>
